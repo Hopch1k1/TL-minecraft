@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КубоСтарт</title>
+<script>
+/* ==========================================================
+   ТВОИ ССЫЛКИ: вставь каждую между кавычками "".
+   Подойдёт полная ссылка (https://...) или путь к файлу,
+   который лежит рядом с сайтом (например files/setup.exe).
+   Пока ссылка пустая, кнопка пишет, что её ещё нет.
+   ========================================================== */
+window.LINKS = {
+  minecraft: "https://www.google.com/"
+};
+window.SITE = {
+  note:    "",    // подпись под большой кнопкой, например "Версия 26.2 · Windows"
+  contact: ""     // ссылка на твой Discord или Telegram (пусто = не показывать)
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiny5&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE occasion: a game download page, chunky and bright, tidy underneath
+   IDEA a voxel world you dig into: sky, grass, dirt, stone, bedrock as page layers; buttons are pixel blocks
+   PICTURE a floating voxel island with trees, gold ore and a waterfall, full-bleed in the sky, title in its quiet corner
+   COLOUR sky blue dominant, dirt brown support, gold #ffc83d accent; night sky with stars in dark
+   TYPE Tiny5 (pixel, clean Russian letters) + Rubik
+   LAYOUT laptop: nav, title + big button top-left, island right; phone: title, button, island; drivers 4 cards; 4 steps; footer */
+:root{color-scheme:light dark;
+--ease-out:cubic-bezier(.23,1,.32,1);--sky1:light-dark(#3fb0ff,#06101f);--sky2:light-dark(#bfeaff,#1a3563);
+--ink:light-dark(#0f1f2d,#eef5ff);--ink2:light-dark(#22394d,#bccbe2);
+--grass:light-dark(#4fbf4a,#2f7a35);--dirt:light-dark(#8a5a36,#4a2f1d);
+--stone:light-dark(#5e656f,#2b2f37);--stoned:light-dark(#4b5159,#22252c);--deep:light-dark(#24272d,#111216);
+--card:light-dark(#fffdf7,#1b2029);--cardink:light-dark(#0f1f2d,#eef5ff);--muted:light-dark(#52606c,#a9b5c5);
+--line:rgba(18,10,2,.6);--gold:#ffc83d;--goldhi:#ffe591;--goldlo:#cf9114;--edge:#2b1f06;
+--warn:light-dark(#fff1bf,#3a2f0d);--warnink:light-dark(#2b1f06,#ffe9a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.sky{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+.nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;min-height:44px;font:400 24px/1 Tiny5,Rubik,sans-serif;text-decoration:none}
+.logo svg{width:32px;height:32px;flex:none}
+.nav .l{font-weight:500;text-decoration:none;padding:10px 2px}
+.nav .l:hover,.under a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.hero{position:relative;z-index:2;padding-block:clamp(20px,5vw,64px) 30px}
+h1{font:400 clamp(46px,6.4vw,76px)/1.02 Tiny5,Rubik,sans-serif;margin:0 0 16px;text-wrap:balance}
+.lead{font-size:20px;line-height:1.45;margin:0 0 30px;max-width:26em;color:var(--ink2)}
+.btn{--s:0 10px 0 rgba(0,0,0,.28);display:inline-flex;align-items:center;justify-content:center;gap:12px;margin:4px;padding:12px 24px;min-height:52px;background:var(--gold);color:var(--edge);font:400 20px/1.1 Tiny5,Rubik,sans-serif;text-decoration:none;cursor:pointer;box-shadow:inset -4px -5px 0 var(--goldlo),inset 4px 4px 0 var(--goldhi),0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge),var(--s);transition:transform 160ms var(--ease-out),background-color 150ms ease}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#ffd65e;transform:translateY(-2px)}}
+.btn:active{transform:translateY(4px);--s:0 6px 0 rgba(0,0,0,.28)}
+.btn:focus-visible{outline:3px dashed currentColor;outline-offset:10px}
+.btn [data-icon],.det [data-icon]{display:contents}
+.btn svg{width:22px;height:24px;flex:none}
+.btn.big{font-size:28px;min-height:72px;padding:14px 32px;gap:16px}
+.btn.big svg{width:28px;height:30px}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:18px}
+.under .note{color:var(--ink2)}
+.under a{font-weight:500;text-decoration:none;padding:10px 0}
+.scene{display:block;width:100%;height:320px}
+.ground{height:24px;background:linear-gradient(90deg,var(--grass) 50%,var(--dirt) 0) 0 12px/24px 12px repeat-x,var(--grass)}
+.edge{height:16px;background:linear-gradient(90deg,var(--a) 75%,var(--b) 0) 0 0/40px 8px repeat-x,linear-gradient(90deg,var(--a) 30%,var(--b) 0) 16px 8px/40px 8px repeat-x,var(--b)}
+.band{padding-block:clamp(40px,6vw,80px)}
+h2{font:400 clamp(30px,4vw,40px)/1.08 Tiny5,Rubik,sans-serif;margin:0 0 10px;text-wrap:balance}
+.sub{margin:0 0 28px;max-width:40em}
+.dirt{background:var(--dirt);color:#fff}
+.dirt .sub,.tip{color:#f6e9da}
+.det{display:flex;align-items:center;gap:16px;margin:4px 4px 36px;padding:14px 18px;background:var(--card);color:var(--cardink);box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line)}
+.det .btn{margin-top:12px}.det > [data-icon] svg{width:44px;height:44px;flex:none}
+.det p{margin:0}
+.det small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.det.warn{background:var(--warn);color:var(--warnink)}
+.det.warn small{color:inherit}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;margin:4px;padding:22px 20px 20px;background:var(--card);color:var(--cardink);box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 12px 0 rgba(0,0,0,.22)}
+.card h3{display:flex;align-items:center;gap:10px;margin:0;font:400 22px/1.15 Tiny5,Rubik,sans-serif}
+.card h3 i{width:18px;height:18px;flex:none;background:var(--c);box-shadow:inset -3px -3px 0 rgba(0,0,0,.28),inset 3px 3px 0 rgba(255,255,255,.3)}
+.card p{margin:0 0 8px;color:var(--muted);flex:1}
+.card .btn{align-self:flex-start}
+.card.me{box-shadow:0 -4px 0 var(--gold),0 4px 0 var(--gold),-4px 0 0 var(--gold),4px 0 0 var(--gold),0 -8px 0 var(--edge),0 8px 0 var(--edge),-8px 0 0 var(--edge),8px 0 0 var(--edge),0 14px 0 rgba(0,0,0,.25)}
+.tag{position:absolute;top:-17px;right:14px;padding:6px 10px;background:var(--gold);color:var(--edge);font:400 14px/1 Tiny5,Rubik,sans-serif;box-shadow:0 -3px 0 var(--edge),0 3px 0 var(--edge),-3px 0 0 var(--edge),3px 0 0 var(--edge)}
+.tip{margin:32px 4px 0;max-width:46em}
+.stone{background:var(--stone);color:#fff}
+.stone .sub,.steps p{color:#e9edf1}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+.steps li{display:grid;align-content:start;gap:12px}
+.ic{width:72px;height:72px;margin:4px;padding:12px;background:var(--stoned);box-shadow:0 -4px 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.35),-4px 0 0 rgba(0,0,0,.35),4px 0 0 rgba(0,0,0,.35)}
+.ic svg{display:block;width:48px;height:48px}
+.steps h3{margin:0;font:400 22px/1.15 Tiny5,Rubik,sans-serif}
+.steps p{margin:0}
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;margin:56px 4px 4px;padding:26px 28px;background:var(--stoned);box-shadow:0 -4px 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.35),-4px 0 0 rgba(0,0,0,.35),4px 0 0 rgba(0,0,0,.35)}
+.cta h2{margin:0;font-size:clamp(26px,3vw,34px)}
+.foot{background:var(--deep);color:#c3c9d2;font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding-block:26px 34px}
+.foot .logo{color:#fff;font-size:20px;margin-right:0}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 18px}
+.foot nav a{color:#fff;text-decoration:none;padding:10px 0}
+.foot nav a:hover{text-decoration:underline}
+.dis{flex-basis:100%;margin:0;max-width:60em}
+.toast{position:fixed;left:50%;bottom:22px;z-index:20;max-width:calc(100vw - 40px);padding:12px 18px;background:#0f1f2d;color:#fff;transform:translate(-50%,16px);opacity:0;pointer-events:none;box-shadow:0 -4px 0 var(--gold),0 4px 0 var(--gold),-4px 0 0 var(--gold),4px 0 0 var(--gold);transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.bob{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(min-width:900px){.sky{min-height:min(92svh,740px)}.hero{max-width:min(580px,54%)}.scene{position:absolute;inset:0;height:100%;z-index:1}}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.nav{gap:0 14px}.nav .top{display:none}.logo{font-size:20px}.lead{font-size:17px}.btn.big{display:flex;width:calc(100% - 8px);font-size:24px}.cards,.steps{grid-template-columns:minmax(0,1fr)}.cta{padding:20px}.cta .btn{width:calc(100% - 8px)}}
+@media(max-width:380px){.nav{gap:0 10px}.nav .l{font-size:15px}.logo svg{width:28px;height:28px}}
+.nav{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.nav .l{position:relative}
+.nav .l::after{content:"";position:absolute;inset:auto 2px 6px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 180ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.nav .l:hover{text-decoration:none}.nav .l:hover::after{transform:scaleX(1)}}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.hero h1 span{display:block;color:light-dark(#123d33,#aff3bd)}
+.hero .lead{max-width:32ch}
+.card{border-top:4px solid var(--c)}
+.steps li{border-top:1px solid #ffffff40;padding-top:20px}
+@media(min-width:900px){.hero{padding-block:clamp(42px,7vh,88px) 64px}.hero h1{font-size:clamp(64px,6.8vw,92px)}}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  @keyframes arrive{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+  .hero>*,.arriving{animation:arrive 360ms var(--ease-out) backwards}
+  .hero>.lead{animation-delay:40ms}
+  .hero>.big{animation-delay:80ms}
+  .hero>.under{animation-delay:120ms}
+  .hero>:focus-within,.arriving:focus-within{animation:none}
+}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}.btn,.nav .l::after{transition:none}.btn:is(:hover,:active){transform:none}.toast{transition:opacity 120ms ease;transform:translate(-50%,0)}}
+</style>
+</head>
+<body>
+<header class="sky" id="game">
+  <div class="wrap">
+    <nav class="nav" aria-label="Разделы">
+      <a class="logo" href="#game"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffe591" d="M16 2 30 9 16 16 2 9z"/><path fill="#ffc83d" d="M2 9 16 16v14L2 23z"/><path fill="#cf9114" d="M30 9 16 16v14l14-7z"/><path fill="#2b1f06" d="M14 4h4v3h3l-5 4-5-4h3z"/></svg>КубоСтарт</a>
+      <a class="l top" href="#game">Игра</a>
+      <a class="l" href="#drivers">Драйверы</a>
+      <a class="l" href="#install">Установка</a>
+    </nav>
+    <div class="hero">
+      <h1>Скачай <span>Minecraft</span></h1>
+      <p class="lead">Скачай игру, узнай модель своей видеокарты и пройди установку за четыре шага.</p>
+      <a class="btn big" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a>
+      <div class="under"><span class="note" id="note" hidden></span><a href="#drivers">Драйверы для видеокарты ↓</a></div>
+    </div>
+  </div>
+  <svg class="scene" id="scene" role="img" aria-label="Летающий остров из кубиков с деревьями и водопадом"></svg>
+</header>
+<div class="ground" aria-hidden="true"></div>
+
+<main>
+  <section class="dirt band" id="drivers">
+    <div class="wrap">
+      <h2>Драйверы и Java</h2>
+      <p class="sub">Скачай и запусти лаунчер Minecraft.exe для Windows. Он сам установит Java и драйвер для твоей видеокарты.</p>
+      <div class="det" id="det"><span data-icon="chip"></span><div><p id="detText">Проверяем видеокарту…</p><a class="btn" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a></div></div>
+      <div class="cards">
+        <article class="card" data-v="nvidia" style="--c:#76b900"><h3><i></i>NVIDIA</h3><p>Видеокарты GeForce GTX и RTX.</p><a class="btn" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a></article>
+        <article class="card" data-v="amd" style="--c:#ed1c24"><h3><i></i>AMD</h3><p>Видеокарты Radeon и встроенная графика Ryzen.</p><a class="btn" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a></article>
+        <article class="card" data-v="intel" style="--c:#0071c5"><h3><i></i>Intel</h3><p>Встроенная графика Intel и видеокарты Arc.</p><a class="btn" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a></article>
+        <article class="card" data-v="java" style="--c:#f89820"><h3><i></i>Java</h3><p>Нужна для модов и своего сервера.</p><a class="btn" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a></article>
+      </div>
+      <p class="tip">На ноутбуке часто две видеокарты: встроенная и мощная. Обнови драйвер для обеих.</p>
+    </div>
+  </section>
+  <div class="edge" style="--a:var(--dirt);--b:var(--stone)" aria-hidden="true"></div>
+
+  <section class="stone band" id="install">
+    <div class="wrap">
+      <h2>Как установить</h2>
+      <p class="sub">Четыре шага, и можно строить.</p>
+      <ol class="steps">
+        <li><div class="ic" data-icon="arrowg"></div><h3>Скачай</h3><p>Жми большую кнопку вверху и сохрани файл.</p></li>
+        <li><div class="ic" data-icon="box"></div><h3>Установи</h3><p>Открой файл и проходи установку по подсказкам.</p></li>
+        <li><div class="ic" data-icon="chip"></div><h3>Дождись установки</h3><p>Лаунчер установит Java и драйвер видеокарты.</p></li>
+        <li><div class="ic" data-icon="play"></div><h3>Играй</h3><p>Запускай игру, создавай мир и зови друзей.</p></li>
+      </ol>
+      <div class="cta"><h2>Осталось нажать одну кнопку</h2><a class="btn big" href="https://www.google.com/" data-k="minecraft" data-name="Google"><span data-icon="arrow"></span>Открыть Google</a></div>
+    </div>
+  </section>
+</main>
+<div class="edge" style="--a:var(--stone);--b:var(--deep)" aria-hidden="true"></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="#game"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffe591" d="M16 2 30 9 16 16 2 9z"/><path fill="#ffc83d" d="M2 9 16 16v14L2 23z"/><path fill="#cf9114" d="M30 9 16 16v14l14-7z"/><path fill="#2b1f06" d="M14 4h4v3h3l-5 4-5-4h3z"/></svg>КубоСтарт</a>
+    <nav aria-label="Разделы внизу"><a href="#game">Игра</a><a href="#drivers">Драйверы</a><a href="#install">Установка</a><a id="contact" href="#" hidden>Связь</a></nav>
+    <p class="dis">Неофициальный фан-сайт. Minecraft — товарный знак Mojang Studios и Microsoft, сайт с ними не связан.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const L=window.LINKS||{},S=window.SITE||{};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* Пиксельные иконки и любые картинки из строк: одна буква = один пиксель */
+const runs=(rows,cols,q,ox,oy)=>{let r='';rows.forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];if(!cols[ch]){x++;continue}let e=x;while(e<row.length&&row[e]===ch)e++;r+=`<rect x="${ox+x*q}" y="${oy+y*q}" width="${(e-x)*q+.02}" height="${q+.02}" fill="${cols[ch]}"/>`;x=e}});return r};
+const AR=["...###...","...###...","...###...","#########",".#######.","..#####..","...###...","....#....",".........","#########"];
+const ICONS={
+  arrow:[AR,{"#":"#2b1f06"}],
+  arrowg:[AR,{"#":"#ffc83d"}],
+  box:[["#########","#ooooooo#","#########","#ooo#ooo#","#ooo#ooo#","#########","#ooooooo#","#ooooooo#","#########"],{"#":"#2b1f06","o":"#d9954f"}],
+  chip:[[".#.#.#.#.","#########",".#ooooo#.","##ooooo##",".#oo*oo#.","##ooooo##",".#ooooo#.","#########",".#.#.#.#."],{"#":"#1d2630","o":"#46a84e","*":"#ffc83d"}],
+  play:[["##.......","#o##.....","#ooo##...","#ooooo##.","#ooooooo#","#ooooo##.","#ooo##...","#o##.....","##......."],{"#":"#2b1f06","o":"#ffc83d"}]
+};
+$$('[data-icon]').forEach(el=>{const d=ICONS[el.dataset.icon];if(d)el.innerHTML=`<svg viewBox="0 0 ${d[0][0].length} ${d[0].length}" aria-hidden="true" shape-rendering="crispEdges">${runs(d[0],d[1],1,0,0)}</svg>`});
+
+/* Кнопки: берут ссылки из LINKS */
+const toastEl=$('#toast');let tt=0;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)};
+$$('a[data-k]').forEach(a=>{
+  const u=String(L[a.dataset.k]||'').trim();
+  if(u&&!/^javascript:/i.test(u)){a.href=u;if(a.dataset.k!=='minecraft' && /^https?:/i.test(u)){a.target='_blank';a.rel='noopener'}return}
+  a.addEventListener('click',e=>{e.preventDefault();toast('Ссылка для «'+a.dataset.name+'» пока не вставлена')});
+});
+if(S.note){const n=$('#note');n.textContent=S.note;n.hidden=false}
+if(S.contact){const c=$('#contact');c.href=S.contact;c.hidden=false;if(/^https?:/i.test(S.contact)){c.target='_blank';c.rel='noopener'}}
+
+/* Какая видеокарта: читаем прямо в браузере, никуда не отправляем */
+const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform||''));
+const mac=!mobile&&/Mac/i.test(navigator.platform||navigator.userAgent);
+const gpu=()=>{let r='';try{const c=document.createElement('canvas'),gl=c.getContext('webgl')||c.getContext('experimental-webgl');if(!gl)return '';r=String(gl.getParameter(gl.RENDERER)||'');if(!r||/^(webkit webgl|mozilla)$/i.test(r)){const x=gl.getExtension('WEBGL_debug_renderer_info');if(x)r=String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)||r)}const lc=gl.getExtension('WEBGL_lose_context');if(lc)lc.loseContext()}catch(e){}return r};
+const model=r=>{let m=r;const a=m.match(/^ANGLE \((.*)\)/);if(a){const p=a[1].split(', ');m=p[1]||p[0]}return m.replace(/\((R|TM)\)/ig,'').replace(/ANGLE Metal Renderer:\s*/i,'').replace(/\s*\(0x[0-9a-f]+\)/ig,'').replace(/\s*Direct3D.*$/i,'').replace(/,?\s*or similar.*$/i,'').replace(/\s*\(.*$/,'').replace(/^Mesa\s+/i,'').replace(/\s+/g,' ').trim().slice(0,60)};
+const kind=r=>{const s=r.toLowerCase();if(/swiftshader|llvmpipe|softpipe|basic render/.test(s))return 'soft';if(mobile)return 'phone';if(mac)return 'mac';if(!s)return 'none';if(/nvidia|geforce|quadro|\brtx\b|\bgtx\b/.test(s))return 'nvidia';if(/\bamd\b|radeon|\bati\b/.test(s))return 'amd';if(/intel|\biris\b|\barc\b/.test(s))return 'intel';return 'none'};
+const ren=gpu(),k=kind(ren),dt=$('#detText');
+const say=(main,bold,small)=>{dt.textContent=main;if(bold){const b=document.createElement('b');b.textContent=bold;dt.append(b)}if(small){const s=document.createElement('small');s.textContent=small;dt.append(s)}};
+const NAMES={nvidia:'NVIDIA',amd:'AMD',intel:'Intel'};
+if(NAMES[k]){
+  const m=model(ren),exact=m&&!/or similar/i.test(ren);
+  const card=$(`.card[data-v="${k}"]`),t=document.createElement('span');t.className='tag';t.textContent='Твоя видеокарта';card.append(t);card.classList.add('me');
+  say(exact?'Твоя видеокарта: ':'Похоже, у тебя видеокарта ',exact?m:NAMES[k],'Нашли прямо в браузере, ничего никуда не отправляем. Подсветили карточку производителя.');
+}else if(k==='soft'){$('#det').classList.add('warn');say('Похоже, видеокарта сейчас не работает в полную силу: нет драйвера или в браузере выключено ускорение.','','Если игра не запускается, обнови драйвер с сайта производителя видеокарты.')}
+else if(k==='mac')say('У тебя Mac: драйвера ставятся вместе с обновлениями macOS.','','Системные настройки → Основные → Обновление ПО.');
+else if(k==='phone')say('Ты с телефона: на нём драйвера обновляются вместе с системой.','','Лаунчер на этой странице предназначен для Windows.');
+else say('Не получилось определить видеокарту.','','Выбери производителя сам. Название есть в Диспетчере устройств → Видеоадаптеры.');
+
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('arriving');
+      reveal.unobserve(entry.target);
+    }
+  });
+  $$('.cards .card, .steps li, .cta').forEach(element => reveal.observe(element));
+}
+/* Летающий остров из кубиков */
+const svg=$('#scene'),hero=$('.hero');
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const sh=(h,f,fb)=>'#'+[1,3,5].map((i,n)=>Math.round(Math.min(255,parseInt(h.slice(i,i+2),16)*(n===2?fb:f))).toString(16).padStart(2,'0')).join('');
+const PAL={
+  g:{t:['#6ad15a','#57bd4b','#86e070'],s:['#4fb247','#41983b','#62c058']},
+  d:{t:['#a0704a','#8a5e3d','#b3835a'],s:['#93653f','#7b5233','#a6774e']},
+  s:{t:['#a3abb5','#8c95a0','#b8bfc7'],s:['#98a0aa','#838b95','#acb3bb']},
+  o:{t:['#a3abb5','#8c95a0','#b8bfc7'],s:['#98a0aa','#838b95','#acb3bb']},
+  w:{t:['#b8875a','#94683f','#cb9c6e'],s:['#7a5130','#5f3e22','#8c5f3a']},
+  l:{t:['#2f8f3f','#247432','#40a64e'],s:['#2a8239','#1f692c','#379645']},
+  a:{t:['#63b9ff','#4aa3f0','#b0e2ff'],s:['#4ea6f2','#3b91de','#9bd5fc']}
+};
+const ORE=new Set(['1,1','2,1','1,2','5,2','6,2','5,3','6,3','2,5','3,5','3,6','6,6']);
+const tex=(k,top,c,gold)=>{let r=`<rect width="1" height="1" fill="${c[0]}" stroke="${c[0]}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  for(let j=0;j<8;j++)for(let i=0;i<8;i++){const v=rnd();let f=null;const d=Math.max(Math.abs(i-3.5),Math.abs(j-3.5));
+    if(k==='w')f=top?(d<1||d>3?c[1]:v<.15?c[2]:null):(i%3===1?c[1]:v<.1?c[2]:null);
+    else if(k==='a')f=top?(v<.22?c[2]:v<.32?c[1]:null):(i%3===0&&(j+i)%4<2?c[2]:v<.1?c[1]:null);
+    else f=v<.2?c[1]:v<.33?c[2]:null;
+    if(k==='o'&&ORE.has(i+','+j))f=gold[(i+j)%2];
+    if(f)r+=`<rect x="${i/8}" y="${j/8}" width=".137" height=".137" fill="${f}"/>`}
+  return r};
+const defs=(cw,ch,cz,night)=>{const tn=(h,f)=>night?sh(h,f*.55,f*.78):sh(h,f,f),gd=f=>[tn('#ffd447',f),tn('#e9a917',f)];
+  const T=`matrix(${cw/2} ${ch/2} ${-cw/2} ${ch/2} 0 0)`,R=`matrix(${-cw/2} ${ch/2} 0 ${cz} ${cw/2} ${ch/2})`,Lf=`matrix(${cw/2} ${ch/2} 0 ${cz} ${-cw/2} ${ch/2})`;
+  return Object.keys(PAL).map(k=>{const p=PAL[k];return `<g id="b-${k}"><g transform="${Lf}">${tex(k,0,p.s.map(h=>tn(h,.86)),gd(.86))}</g><g transform="${R}">${tex(k,0,p.s.map(h=>tn(h,.68)),gd(.68))}</g><g transform="${T}">${tex(k,1,p.t.map(h=>tn(h,1)),gd(1))}</g></g>`}).join('')};
+const HM=["...000...","..00110..",".0011210.","001122100","001222100","000111100",".0001000.","..00000..","...000..."];
+const order=list=>list.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));
+const ISL=(()=>{seed=21;const B=new Map(),key=(x,y,z)=>x+','+y+','+z,put=(x,y,z,t)=>B.set(key(x,y,z),t),solid=(x,y,z)=>{const t=B.get(key(x,y,z));return t&&t!=='a'};
+  HM.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='.')return;const h=+c,d=Math.max(1,Math.round(5.2-1.15*Math.hypot(x-4,y-4)+(rnd()-.5)*1.3));for(let z=-d;z<=h;z++)put(x,y,z,z===h?'g':z>=h-2?'d':'s')}));
+  const tree=(x,y)=>{const h=+HM[y][x];for(let z=h+1;z<=h+4;z++)put(x,y,z,'w');for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){if(dx||dy){put(x+dx,y+dy,h+3,'l');put(x+dx,y+dy,h+4,'l')}if(!dx||!dy)put(x+dx,y+dy,h+5,'l')}};
+  tree(2,4);tree(6,6);
+  const vis=[...B].filter(([k,t])=>{const[x,y,z]=k.split(',').map(Number);return t==='s'&&z<=-2&&(!B.has(key(x+1,y,z))||!B.has(key(x,y+1,z)))}).map(([k])=>k.split(',').map(Number));
+  const pick=f=>{let b=null;for(const p of vis)if(f(p)&&(!b||p[0]+p[1]>b[0]+b[1]))b=p;if(b)put(b[0],b[1],b[2],'o')};
+  pick(p=>p[0]>p[1]);pick(p=>p[1]>p[0]);
+  const op={};put(8,4,0,'a');for(let z=0;z>=-6;z--){put(9,4,z,'a');op[key(9,4,z)]=z>-3?.95:[.8,.6,.4,.22][-z-3]}
+  const out=[];for(const[k,t]of B){const[x,y,z]=k.split(',').map(Number);if(t!=='a'&&solid(x+1,y,z)&&solid(x,y+1,z)&&solid(x,y,z+1))continue;out.push([x,y,z,t,op[k]])}
+  return order(out)})();
+const SMALL=(()=>{const o=[];for(let x=0;x<3;x++)for(let y=0;y<3;y++)o.push([x,y,0,'g']);[[1,0],[0,1],[1,1],[2,1],[1,2]].forEach(([x,y])=>o.push([x,y,-1,'d']));o.push([1,1,-2,'s']);return order(o)})();
+const CZ=.58;
+const box=list=>{let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const[x,y,z]of list){const px=(x-y)/2,py=(x+y)/4-(z+1)*CZ;l=Math.min(l,px-.5);r=Math.max(r,px+.5);t=Math.min(t,py);b=Math.max(b,py+.5+CZ)}return{l,t,w:r-l,h:b-t}};
+const UB=box(ISL),SB=box(SMALL);
+const uses=(list,cw,ch,cz)=>list.map(([x,y,z,t,o])=>`<use href="#b-${t}" x="${((x-y)*cw/2).toFixed(1)}" y="${((x+y)*ch/2-(z+1)*cz).toFixed(1)}"${o?` opacity="${o}"`:''}/>`).join('');
+const CLOUDS=[["...####...","..#######.","##########"],[".###......","######.##.","##########",".########."]];
+const SUN=["....####....","..########..",".##########.",".##########.","############","############","############","############",".##########.",".##########.","..########..","....####...."];
+const MOON=["....####....","..##oo####..",".###oo#####.",".##########.","##########o#","#######oo###","#######oo###","############",".#o########.",".##########.","..########..","....####...."];
+const hills=(W,H,base,amp,col,step,ph)=>{let p=`0,${H} `;for(let x=-step;x<W+step;x+=step){const y=Math.round((base-amp*(.55+.45*Math.sin(x/W*6.3+ph)*Math.cos(x/W*2.1+ph*2)))/8)*8;p+=`${x},${y} ${x+step},${y} `}return `<polygon points="${p}${W},${H}" fill="${col}"/>`};
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const night=isDark(),wide=getComputedStyle(svg).position==='absolute';
+  const sb=svg.getBoundingClientRect(),hb=hero.getBoundingClientRect();
+  const x0=wide?Math.max(0,hb.right-sb.left+24):0,top=wide?96:14;
+  const hillTop=wide?Math.max(H*.82,hb.bottom-sb.top+56):H*.8;
+  const A=W-16-x0,avail=H*(wide?.96:.97)-top;
+  const cw=Math.max(14,Math.floor(Math.min(wide?66:34,A*.9/UB.w,avail*.92/UB.h)/2)*2),ch=cw/2,cz=cw*CZ;
+  const bw=UB.w*cw,bh=UB.h*cw,cx=wide?x0+A/2:W/2,ty=top+(avail-bh)/2;
+  const ox=cx-(UB.l+UB.w/2)*cw,oy=ty-UB.t*cw;
+  seed=5;let sky='';
+  if(night)for(let i=0;i<54;i++){const x=x0+rnd()*(W-x0),y=(wide?70:6)+rnd()*H*.6,s=rnd()<.2?4:2;sky+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${s}" height="${s}" fill="#fff" opacity="${(.35+rnd()*.65).toFixed(2)}"/>`}
+  const q=wide?6:4,sx=W-(wide?Math.max(W*.05,16)+12*q+8:16+12*q),sy=wide?100:16;
+  sky+=night?runs(MOON,{"#":"#eef3ff","o":"#c3cde0"},q,sx,sy):runs(SUN,{"#":"#ffe066"},q,sx,sy)+`<rect x="${sx+2*q}" y="${sy+2*q}" width="${2*q}" height="${q}" fill="#fff4b8"/>`;
+  const cc=night?'rgba(150,170,220,.22)':'rgba(255,255,255,.95)';
+  for(let i=0;i<(wide?6:4);i++){const cq=(wide?9:6)+Math.floor(rnd()*4)*(wide?2:1),x=x0+rnd()*Math.max(0,W-x0-10*cq),y=top+rnd()*H*(wide?.42:.38);sky+=runs(CLOUDS[i%2],{"#":cc},cq,Math.round(x),Math.round(y))}
+  const s=.36,fw=SB.w*cw*s;let far='';
+  const isle=(x,y)=>{far+=`<g transform="translate(${(x-SB.l*cw*s).toFixed(1)},${(y-SB.t*cw*s).toFixed(1)}) scale(${s})" opacity="${night?.5:.55}">${uses(SMALL,cw,ch,cz)}</g>`};
+  const il=cx-bw/2,ir=cx+bw/2;
+  if(il-fw*1.1>=x0+6)isle(il-fw*1.1,ty+bh*.18);
+  if(ir+fw*1.2<=W-6)isle(ir+fw*.2,ty+bh*.5);
+  seed=77;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs>${defs(cw,ch,cz,night)}</defs>${sky}${far}${hills(W,H,Math.min(H-8,hillTop+H*.08),H*.08,night?'#0f2a3d':'#a8e2a0',wide?24:16,1.3)}${hills(W,H,H+4,H*.07,night?'#14392f':'#80cf78',wide?32:20,4.1)}<g transform="translate(${ox.toFixed(1)},${oy.toFixed(1)})"><g class="bob">${uses(ISL,cw,ch,cz)}</g></g>`;
+};
+let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+const sceneObserver=new ResizeObserver(redraw);sceneObserver.observe(svg);sceneObserver.observe(hero);
+const themeObserver=new MutationObserver(redraw);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+if(document.fonts)document.fonts.ready.then(redraw);
+draw();
+}
+</script>
+</body>
+</html>
